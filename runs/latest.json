@@ -1,9 +1,22 @@
 {
   "pipeline": "football-shorts",
-  "ts": "2026-12-01T07:45:26Z",
+  "ts": "2026-12-02T14:33:47Z",
   "mode": "cycle",
-  "status": "error",
-  "summary": "cycle failed: RateLimited: all Groq keys rate-limited (429)",
-  "metrics": {},
-  "budgets": {}
+  "status": "ok",
+  "summary": "HOW I BECAME A PROFESSIONAL FOOTBALLER AT 16... (MY JOURNEY  -> 1 doc + 2 shorts",
+  "metrics": {
+    "topic": "HOW I BECAME A PROFESSIONAL FOOTBALLER AT 16... (MY JOURNEY TO A PROFESSIONAL FOOTBALLER)",
+    "beats": 13,
+    "shorts": 2,
+    "docs": 1,
+    "dry_run": false,
+    "doc_seconds": 195.4
+  },
+  "budgets": {
+    "youtube": {
+      "used": null,
+      "limit": 10000,
+      "note": "1600 units/upload; ~6/day on default quota"
+    }
+  }
 }
