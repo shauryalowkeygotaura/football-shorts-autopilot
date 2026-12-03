@@ -1,23 +1,27 @@
 name: Football Shorts Autopilot
 
-# Fully autonomous: one full cycle (1 doc + ~4 shorts) per fire.
-# Daily during the pre-tournament ramp; bump frequency during June-July 2026.
+# Render-only autopilot: one full cycle (1 doc + ~4 shorts) per fire, then STOP.
+# Nothing is uploaded from here, ever. The renders land in a review queue:
+#   - a run artifact (football-review-<run#>, kept 14 days) with every mp4, the thumbnail
+#     and a .meta.json per asset (title / description / tags)
+#   - a GitHub issue assigned to Shaurya with the checklist + publish command
+# After eyeballing, publish by hand: Actions -> publish -> Run workflow (run id + asset).
 on:
   schedule:
     - cron: "0 17 * * *"  # 12:00 ET / 22:30 IST daily: noon-3pm ET is the North-American window (en-US audience)
-  workflow_dispatch:
-    inputs:
-      dry_run:
-        description: "Render without uploading (no quota burn)"
-        type: boolean
-        default: true
+  workflow_dispatch: {}
+
+concurrency:
+  group: football-autopilot
+  cancel-in-progress: false
 
 jobs:
   autopilot:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
-      contents: write
+      contents: write   # state.json + runs/ committed back (topics never repeat)
+      issues: write     # review-queue issue
     steps:
       - uses: actions/checkout@v4
 
@@ -35,14 +39,85 @@ jobs:
       - name: Install Doppler CLI
         run: curl -Ls https://cli.doppler.com/install.sh | sudo sh
 
-      - name: Run one cycle
+      # Checkpoint: Orpheus TTS pieces + the in-flight topic/script survive a failed run
+      # (Groq 429s), so the next fire resumes instead of starting over.
+      - name: Restore checkpoint
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            cache/tts
+            cache/inflight.json
+          key: football-ckpt-${{ github.run_id }}
+          restore-keys: football-ckpt-
+
+      # RENDER ONLY. Doppler's YT_DRY_RUN=0 would win over an exported var, so the dry
+      # flag is set inside the child env AND the OAuth creds are stripped from it:
+      # modules/uploader.is_dry() is true on either, so this step cannot upload.
+      - name: Run one cycle (render only)
         env:
           DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
-          # Workflow-dispatch can force dry-run; scheduled runs upload for real.
-          FORCE_DRY: ${{ github.event.inputs.dry_run }}
         run: |
-          if [ "$FORCE_DRY" = "true" ]; then export YT_DRY_RUN=1; fi
-          doppler run -- python pipeline.py --now
+          set -euo pipefail
+          [ -n "$DOPPLER_TOKEN" ] || { echo "::error::DOPPLER_TOKEN secret missing"; exit 1; }
+          doppler run -- env -u YT_CLIENT_ID -u YT_CLIENT_SECRET -u YT_REFRESH_TOKEN \
+            YT_DRY_RUN=1 python pipeline.py --now
+
+      - name: Prune old checkpoint pieces
+        if: always()
+        run: find cache/tts -type f -mtime +14 -delete 2>/dev/null || true
+
+      - name: Save checkpoint
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            cache/tts
+            cache/inflight.json
+          key: football-ckpt-${{ github.run_id }}
+
+      - name: Review queue (artifact)
+        id: artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: football-review-${{ github.run_number }}
+          path: output/pending/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Summary + review issue
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_URL: ${{ steps.artifact.outputs.artifact-url }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          python - > review.md <<'EOF'
+          import json, os, pathlib
+          metas = sorted(pathlib.Path("output/pending").glob("*.meta.json"))
+          topic = json.loads(metas[0].read_text(encoding="utf-8"))["topic"] if metas else "?"
+          print(f"Rendered, NOT uploaded. Topic: **{topic}**\n")
+          print(f"- Download: {os.environ['ARTIFACT_URL']} (kept 14 days)")
+          print(f"- Run: {os.environ['RUN_URL']}\n")
+          print("| asset | kind | title |\n|---|---|---|")
+          for m in metas:
+              d = json.loads(m.read_text(encoding="utf-8"))
+              print(f"| `{d['asset']}` | {d['kind']} | {d['title'].replace('|', '/')} |")
+          print("\n**Review:** watch every file. Check the topic is a real story (not a scraped vlog title), "
+                "the voice, the captions and the title.\n")
+          print("**Publish (manual, only after review):** Actions -> publish -> Run workflow with "
+                f"run_id `{os.environ['RUN_ID']}` and asset `all` or one filename. "
+                "Or: `gh workflow run publish.yml -f run_id=" + os.environ["RUN_ID"] + " -f asset=all`")
+          print("\nClose this issue once posted or rejected.")
+          EOF
+          cat review.md >> "$GITHUB_STEP_SUMMARY"
+          gh label create render-review --color FBCA04 --description "Rendered, waiting for a human" --force >/dev/null || true
+          gh issue create --title "Review football render #$RUN_NUMBER" --body-file review.md \
+            --label render-review --assignee "$GITHUB_REPOSITORY_OWNER" \
+            || gh issue create --title "Review football render #$RUN_NUMBER" --body-file review.md
 
       - name: Persist state + metrics (topics never repeat; dashboard reads runs/)
         if: always()   # still publish metrics even if the run errored

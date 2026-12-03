@@ -30,18 +30,70 @@ from modules import (topics, scriptwriter, composer, shorts, metadata,  # noqa: 
 
 log = logging.getLogger("autopilot")
 
+# Checkpoint: the picked topic + its script are saved before the long render.
+# If the cycle dies (Groq Orpheus 429s killed 3 of 6 CI runs, 2026-11-27..12-01),
+# the next run resumes the SAME topic and script, so the per-piece TTS cache in
+# modules/tts.py actually hits. Cleared once the cycle finishes.
+CHECKPOINT = config.CACHE / "inflight.json"
+
+
+def _checkpoint_save(topic, script) -> None:
+    import dataclasses
+    import json
+    CHECKPOINT.parent.mkdir(parents=True, exist_ok=True)
+    CHECKPOINT.write_text(json.dumps({
+        "topic": dataclasses.asdict(topic), "script": dataclasses.asdict(script),
+    }), encoding="utf-8")
+
+
+def _resume():
+    """(topic, script) from an unfinished cycle, or (None, None)."""
+    import json
+    if not CHECKPOINT.is_file():
+        return None, None
+    try:
+        d = json.loads(CHECKPOINT.read_text(encoding="utf-8"))
+        topic = topics.Topic(**d["topic"])
+        script = scriptwriter.Script(
+            title_working=d["script"]["title_working"],
+            beats=[scriptwriter.Beat(**b) for b in d["script"]["beats"]])
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        log.warning("checkpoint unreadable (%s); starting fresh", type(e).__name__)
+        CHECKPOINT.unlink(missing_ok=True)
+        return None, None
+    if state.is_used(topic.key) or not script.beats:
+        CHECKPOINT.unlink(missing_ok=True)
+        return None, None
+    log.info("Resuming unfinished topic from checkpoint")
+    return topic, script
+
+
+def _write_meta(asset: Path, kind: str, title: str, description: str,
+                tags: list, topic_title: str) -> None:
+    """Sidecar next to each rendered asset so a reviewed render can be published
+    later, manually, with the exact metadata (publish.yml reads these)."""
+    import json
+    asset.with_suffix(".meta.json").write_text(json.dumps({
+        "asset": asset.name, "kind": kind, "title": title,
+        "description": description, "tags": tags, "topic": topic_title,
+    }, ensure_ascii=False, indent=2), encoding="utf-8")
+
 
 def run_cycle(shorts_only: bool = False, doc_only: bool = False) -> dict:
     config.PENDING.mkdir(parents=True, exist_ok=True)
     run_id = time.strftime("%Y%m%d-%H%M%S")
     work = config.CACHE / run_id
 
-    # 1. Idea machine
-    topic = topics.pick_topic()
+    # 1. Idea machine (resume an unfinished topic first: see _checkpoint_*)
+    topic, script = _resume()
+    if topic is None:
+        topic = topics.pick_topic()
     log.info("Topic: %r (score=%.1f, %s)", topic.title, topic.score, topic.source)
 
     # 2. Script (hook -> supporting hook -> body -> payoff)
-    script = scriptwriter.write_script(topic.title)
+    if script is None:
+        script = scriptwriter.write_script(topic.title)
+        _checkpoint_save(topic, script)
     log.info("Script: %d beats, %d shortable",
              len(script.beats), sum(b.shortable for b in script.beats))
 
@@ -65,6 +117,7 @@ def run_cycle(shorts_only: bool = False, doc_only: bool = False) -> dict:
         thumb = thumbnail.make_thumbnail(
             thumb_src, dmeta.title, config.PENDING / f"{run_id}-thumb.jpg"
         ) if thumb_src else None
+        _write_meta(final_doc, "doc", dmeta.title, dmeta.description, dmeta.tags, topic.title)
         vid = uploader.upload(final_doc, dmeta.title, dmeta.description, dmeta.tags)
         if thumb:
             uploader.set_thumbnail(vid, thumb)
@@ -79,13 +132,15 @@ def run_cycle(shorts_only: bool = False, doc_only: bool = False) -> dict:
         smeta = metadata.make_meta(topic.title, "short")
         final_short = config.PENDING / f"{run_id}-short{i}.mp4"
         final_short.write_bytes(Path(sp).read_bytes())
-        vid = uploader.upload(final_short, smeta.title, smeta.description, smeta.tags)
+        _write_meta(final_short, "short", smeta.title, smeta.description, smeta.tags, topic.title)
+        vid =uploader.upload(final_short, smeta.title, smeta.description, smeta.tags)
         state.log_published({"asset": final_short.name, "kind": "short",
                              "video_id": vid, "title": smeta.title, "topic": topic.title})
         published.append(("short", vid, smeta.title))
         log.info("Uploaded short %d: %s (%s)", i, smeta.title, vid)
 
     state.mark_used(topic.key)
+    CHECKPOINT.unlink(missing_ok=True)
 
     # Tell the Command Center dashboard what happened this cycle.
     n_shorts = sum(1 for k, _, _ in published if k == "short")

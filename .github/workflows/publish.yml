@@ -1,0 +1,97 @@
+name: publish
+
+# MANUAL ONLY. Uploads renders you already watched from an autopilot run's review
+# artifact, with the metadata the render wrote (.meta.json). No schedule, ever.
+#   gh workflow run publish.yml -f run_id=<autopilot run id> -f asset=all
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Autopilot run id (from the review issue / run URL)"
+        required: true
+      asset:
+        description: "'all', or one file like 20261203-170102-doc.mp4"
+        required: true
+        default: "all"
+      privacy:
+        description: "YouTube privacy (unaudited API projects are forced to private anyway)"
+        type: choice
+        options: [private, unlisted, public]
+        default: private
+
+concurrency:
+  group: football-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read     # download the artifact from another run
+    steps:
+      # Whitelist inputs before they touch anything. They arrive as env vars only.
+      - name: Validate inputs
+        env:
+          IN_RUN: ${{ inputs.run_id }}
+          IN_ASSET: ${{ inputs.asset }}
+          IN_PRIVACY: ${{ inputs.privacy }}
+        run: |
+          set -euo pipefail
+          [[ "$IN_RUN" =~ ^[0-9]{1,15}$ ]] || { echo "::error::run_id must be digits"; exit 1; }
+          [[ "$IN_ASSET" =~ ^(all|[0-9]{8}-[0-9]{6}-(doc|short[0-9]{1,2})\.mp4)$ ]] || { echo "::error::asset must be all or <stamp>-doc.mp4 / <stamp>-shortN.mp4"; exit 1; }
+          [[ "$IN_PRIVACY" =~ ^(private|unlisted|public)$ ]] || { echo "::error::bad privacy"; exit 1; }
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install deps
+        run: pip install -r requirements.txt
+
+      - name: Install Doppler CLI
+        run: curl -Ls https://cli.doppler.com/install.sh | sudo sh
+
+      - name: Fetch reviewed renders
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: review
+          merge-multiple: true
+
+      - name: Upload to YouTube
+        env:
+          DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
+          IN_ASSET: ${{ inputs.asset }}
+          IN_PRIVACY: ${{ inputs.privacy }}
+        run: |
+          set -euo pipefail
+          doppler run -- env YT_DRY_RUN=0 python - <<'EOF' | tee published.txt
+          import json, os, pathlib, sys
+          sys.path.insert(0, ".")
+          from modules import uploader
+          if uploader.is_dry():
+              sys.exit("YT OAuth creds missing in Doppler: nothing uploaded")
+          want = os.environ["IN_ASSET"]
+          metas = sorted(pathlib.Path("review").glob("*.meta.json"))
+          if want != "all":
+              metas = [m for m in metas if m.name == want.replace(".mp4", ".meta.json")]
+          if not metas:
+              sys.exit(f"no matching asset in the artifact ({want})")
+          for m in metas:
+              d = json.loads(m.read_text(encoding="utf-8"))
+              video = m.with_name(d["asset"])
+              vid = uploader.upload(video, d["title"], d["description"], d["tags"],
+                                    privacy=os.environ["IN_PRIVACY"])
+              if d["kind"] == "doc":
+                  thumb = m.with_name(d["asset"].replace("-doc.mp4", "-thumb.jpg"))
+                  if thumb.exists():
+                      uploader.set_thumbnail(vid, thumb)
+              print(f"| {d['asset']} | https://youtu.be/{vid} | {d['title'].replace('|', '/')} |")
+          EOF
+          { echo "| asset | video | title |"; echo "|---|---|---|"; cat published.txt; } >> "$GITHUB_STEP_SUMMARY"

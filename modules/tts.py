@@ -10,6 +10,7 @@ slicer cuts on word boundaries and burns synced captions from them).
 """
 from __future__ import annotations
 
+import hashlib
 import re
 import subprocess
 from dataclasses import dataclass
@@ -52,6 +53,26 @@ def split_for_orpheus(text: str, limit: int = MAX_CHARS) -> List[str]:
     return merged
 
 
+# Checkpoint: every Orpheus piece is kept on disk by hash(voice, text). Groq Orpheus
+# 429s mid-doc (all keys cooling) killed 3 of the last 6 CI cycles; with this cache
+# (persisted by actions/cache in autopilot.yml) the next run re-synthesises only the
+# pieces it never got, instead of the whole doc.
+TTS_CACHE = Path(__file__).resolve().parent.parent / "cache" / "tts"
+
+
+def _synth_cached(text: str, voice: str) -> bytes:
+    key = hashlib.sha1(f"{voice}\n{text}".encode("utf-8")).hexdigest()
+    hit = TTS_CACHE / f"{key}.pcm"
+    if hit.is_file() and hit.stat().st_size > 0:
+        return hit.read_bytes()
+    pcm = orpheus.synth(text, voice=voice)
+    TTS_CACHE.mkdir(parents=True, exist_ok=True)
+    tmp = hit.with_suffix(".tmp")
+    tmp.write_bytes(pcm)
+    tmp.replace(hit)   # atomic: a killed run never leaves a half-written piece
+    return pcm
+
+
 def _to_mp3(pcm: bytes, mp3: Path) -> None:
     wav = mp3.with_suffix(".wav")
     wav.write_bytes(orpheus._wav(pcm, orpheus.SR))
@@ -70,7 +91,7 @@ def narrate(text: str, out_dir: Path | str, voice: str, rate: str,
     pieces = split_for_orpheus(text)
     if not pieces:
         raise RuntimeError(f"empty narration for {slug}")
-    pcm = b"".join(orpheus.synth(p, voice=voice) for p in pieces)
+    pcm = b"".join(_synth_cached(p, voice) for p in pieces)
     timings = orpheus.align(pcm, text)
     if not timings:
         raise RuntimeError(f"Whisper alignment returned no words for {slug}")
