@@ -1,22 +1,9 @@
 {
   "pipeline": "football-shorts",
-  "ts": "2026-12-05T23:07:58Z",
+  "ts": "2026-12-06T23:18:15Z",
   "mode": "cycle",
-  "status": "ok",
-  "summary": "[dry] Your Life as the Worlds Best Footballer -> 1 doc + 3 shorts",
-  "metrics": {
-    "topic": "Your Life as the Worlds Best Footballer",
-    "beats": 13,
-    "shorts": 3,
-    "docs": 1,
-    "dry_run": true,
-    "doc_seconds": 172.7
-  },
-  "budgets": {
-    "youtube": {
-      "used": null,
-      "limit": 10000,
-      "note": "1600 units/upload; ~6/day on default quota"
-    }
-  }
+  "status": "error",
+  "summary": "cycle failed: RateLimited: all Groq keys rate-limited (429)",
+  "metrics": {},
+  "budgets": {}
 }
