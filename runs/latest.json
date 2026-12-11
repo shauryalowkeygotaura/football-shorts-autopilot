@@ -1,6 +1,6 @@
 {
   "pipeline": "football-shorts",
-  "ts": "2026-12-10T06:50:03Z",
+  "ts": "2026-12-11T08:37:05Z",
   "mode": "cycle",
   "status": "error",
   "summary": "cycle failed: RateLimited: all Groq keys rate-limited (429)",
