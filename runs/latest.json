@@ -1,9 +1,22 @@
 {
   "pipeline": "football-shorts",
-  "ts": "2026-12-11T08:37:05Z",
+  "ts": "2026-12-12T08:57:55Z",
   "mode": "cycle",
-  "status": "error",
-  "summary": "cycle failed: RateLimited: all Groq keys rate-limited (429)",
-  "metrics": {},
-  "budgets": {}
+  "status": "ok",
+  "summary": "[dry] The Untold History Of World Pele : How He Became A Footballe -> 1 doc + 4 shorts",
+  "metrics": {
+    "topic": "The Untold History Of World Pele : How He Became A Footballer",
+    "beats": 14,
+    "shorts": 4,
+    "docs": 1,
+    "dry_run": true,
+    "doc_seconds": 522.7
+  },
+  "budgets": {
+    "youtube": {
+      "used": null,
+      "limit": 10000,
+      "note": "1600 units/upload; ~6/day on default quota"
+    }
+  }
 }
