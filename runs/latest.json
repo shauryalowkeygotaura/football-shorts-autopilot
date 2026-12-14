@@ -1,16 +1,16 @@
 {
   "pipeline": "football-shorts",
-  "ts": "2026-12-13T07:00:28Z",
+  "ts": "2026-12-14T07:09:56Z",
   "mode": "cycle",
   "status": "ok",
-  "summary": "[dry] FIFA World Cup 2026: Underdog Journeys & Giant Killers -> 1 doc + 3 shorts",
+  "summary": "[dry] How FIFA Corruption Actually Works -> 1 doc + 2 shorts",
   "metrics": {
-    "topic": "FIFA World Cup 2026: Underdog Journeys & Giant Killers",
-    "beats": 12,
-    "shorts": 3,
+    "topic": "How FIFA Corruption Actually Works",
+    "beats": 13,
+    "shorts": 2,
     "docs": 1,
     "dry_run": true,
-    "doc_seconds": 229.1
+    "doc_seconds": 198.7
   },
   "budgets": {
     "youtube": {
