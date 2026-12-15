@@ -1,16 +1,16 @@
 {
   "pipeline": "football-shorts",
-  "ts": "2026-12-14T07:09:56Z",
+  "ts": "2026-12-15T13:18:21Z",
   "mode": "cycle",
   "status": "ok",
-  "summary": "[dry] How FIFA Corruption Actually Works -> 1 doc + 2 shorts",
+  "summary": "[dry] Ghana\u2019s Road to the 2006 FIFA World Cup The Untold Story of  -> 1 doc + 1 shorts",
   "metrics": {
-    "topic": "How FIFA Corruption Actually Works",
-    "beats": 13,
-    "shorts": 2,
+    "topic": "Ghana\u2019s Road to the 2006 FIFA World Cup The Untold Story of the Black Stars Historic Qualification",
+    "beats": 3,
+    "shorts": 1,
     "docs": 1,
     "dry_run": true,
-    "doc_seconds": 198.7
+    "doc_seconds": 43.6
   },
   "budgets": {
     "youtube": {
