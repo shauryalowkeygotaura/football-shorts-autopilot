@@ -1,9 +1,22 @@
 {
   "pipeline": "football-shorts",
-  "ts": "2026-12-16T08:03:59Z",
+  "ts": "2026-12-16T23:38:57Z",
   "mode": "cycle",
-  "status": "error",
-  "summary": "cycle failed: RateLimited: all Groq keys rate-limited (429)",
-  "metrics": {},
-  "budgets": {}
+  "status": "ok",
+  "summary": "[dry] FIFA World Cup History: The Untold Story (1930\u2013Present) -> 1 doc + 2 shorts",
+  "metrics": {
+    "topic": "FIFA World Cup History: The Untold Story (1930\u2013Present)",
+    "beats": 14,
+    "shorts": 2,
+    "docs": 1,
+    "dry_run": true,
+    "doc_seconds": 317.3
+  },
+  "budgets": {
+    "youtube": {
+      "used": null,
+      "limit": 10000,
+      "note": "1600 units/upload; ~6/day on default quota"
+    }
+  }
 }
