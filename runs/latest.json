@@ -1,22 +1,9 @@
 {
   "pipeline": "football-shorts",
-  "ts": "2026-12-15T13:18:21Z",
+  "ts": "2026-12-16T08:03:59Z",
   "mode": "cycle",
-  "status": "ok",
-  "summary": "[dry] Ghana\u2019s Road to the 2006 FIFA World Cup The Untold Story of  -> 1 doc + 1 shorts",
-  "metrics": {
-    "topic": "Ghana\u2019s Road to the 2006 FIFA World Cup The Untold Story of the Black Stars Historic Qualification",
-    "beats": 3,
-    "shorts": 1,
-    "docs": 1,
-    "dry_run": true,
-    "doc_seconds": 43.6
-  },
-  "budgets": {
-    "youtube": {
-      "used": null,
-      "limit": 10000,
-      "note": "1600 units/upload; ~6/day on default quota"
-    }
-  }
+  "status": "error",
+  "summary": "cycle failed: RateLimited: all Groq keys rate-limited (429)",
+  "metrics": {},
+  "budgets": {}
 }
