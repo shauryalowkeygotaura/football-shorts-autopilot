@@ -1,16 +1,16 @@
 {
   "pipeline": "football-shorts",
-  "ts": "2026-12-16T23:38:57Z",
+  "ts": "2026-12-17T21:18:15Z",
   "mode": "cycle",
   "status": "ok",
-  "summary": "[dry] FIFA World Cup History: The Untold Story (1930\u2013Present) -> 1 doc + 2 shorts",
+  "summary": "[dry] FIFA CORRUPTION PROBLEM IS GETTING HARDER TO HIDE -> 1 doc + 4 shorts",
   "metrics": {
-    "topic": "FIFA World Cup History: The Untold Story (1930\u2013Present)",
-    "beats": 14,
-    "shorts": 2,
+    "topic": "FIFA CORRUPTION PROBLEM IS GETTING HARDER TO HIDE",
+    "beats": 12,
+    "shorts": 4,
     "docs": 1,
     "dry_run": true,
-    "doc_seconds": 317.3
+    "doc_seconds": 211.8
   },
   "budgets": {
     "youtube": {
