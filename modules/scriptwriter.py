@@ -166,17 +166,25 @@ def write_script(topic_title: str) -> Script:
     client = _client()
     # Variable content goes in the USER message, AFTER the cached system prefix.
     user = f"Write the documentary script for this topic:\n\n{topic_title}"
-    for attempt, temp in enumerate((0.8, 0.5, 0.2)):
+    # (model, temp, extra kwargs). qwen first; gpt-oss-120b catches qwen's OTPM
+    # "Request too large" 429 (see config.GROQ_MODEL_SCRIPT_FALLBACK).
+    fallback = dict(max_tokens=4000, reasoning_effort="low")
+    plan = (
+        (config.GROQ_MODEL, 0.8, dict(max_tokens=2600)),
+        (config.GROQ_MODEL_SCRIPT_FALLBACK, 0.7, fallback),
+        (config.GROQ_MODEL_SCRIPT_FALLBACK, 0.4, fallback),
+    )
+    for attempt, (model, temp, extra) in enumerate(plan):
         try:
             resp = client.chat.completions.create(
-                model=config.GROQ_MODEL,
+                model=model,
                 messages=[
                     {"role": "system", "content": SYSTEM_PROMPT},
                     {"role": "user", "content": user},
                 ],
                 temperature=temp,
-                max_tokens=2600,
                 response_format={"type": "json_object"},
+                **extra,
             )
             return _parse_script(resp.choices[0].message.content, topic_title)
         except (KeyError, IndexError, TypeError, AttributeError, ValueError, GroqError) as e:

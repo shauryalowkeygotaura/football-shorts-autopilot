@@ -52,7 +52,16 @@ VOICE_RATE = "+0%"   # unused by Orpheus (no speed control); kept for the narrat
 
 # ── LLM (Groq, free tier — per standing project rule, never Anthropic) ─────────
 GROQ_MODEL = "qwen/qwen3.8-27b"
-GROQ_MODEL_FAST = "qwen/qwen3.6-27b"
+# Script fallback: qwen's free-tier OTPM is 1000, checked against the EXPECTED
+# output before generation, so a full doc script (~2k tokens) is often refused
+# outright. gpt-oss-120b has its own per-model bucket and served a 4000-token
+# reservation fine (live-tested 2026-12-18). It reasons first, so it gets
+# reasoning_effort=low and a bigger max_tokens.
+GROQ_MODEL_SCRIPT_FALLBACK = "openai/gpt-oss-120b"
+# qwen3.6-27b was removed from Groq (404 on every call until 2026-12-18, so
+# every title/description shipped as the template). qwen3.8 answers short JSON
+# without reasoning tokens, so broll's max_tokens=40 still works.
+GROQ_MODEL_FAST = "qwen/qwen3.8-27b"
 
 # ── YouTube upload ────────────────────────────────────────────────────────────
 YT_CATEGORY_ID = "17"            # Sports
