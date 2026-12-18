@@ -1,9 +1,22 @@
 {
   "pipeline": "football-shorts",
-  "ts": "2026-12-18T12:34:21Z",
+  "ts": "2026-12-18T12:54:16Z",
   "mode": "cycle",
-  "status": "error",
-  "summary": "cycle failed: RateLimited: all Groq keys rate-limited (429)",
-  "metrics": {},
-  "budgets": {}
+  "status": "ok",
+  "summary": "[dry] You\u2019re too humble to become a pro footballer (fix it now) -> 1 doc + 1 shorts",
+  "metrics": {
+    "topic": "You\u2019re too humble to become a pro footballer (fix it now)",
+    "beats": 12,
+    "shorts": 1,
+    "docs": 1,
+    "dry_run": true,
+    "doc_seconds": 308.1
+  },
+  "budgets": {
+    "youtube": {
+      "used": null,
+      "limit": 10000,
+      "note": "1600 units/upload; ~6/day on default quota"
+    }
+  }
 }
