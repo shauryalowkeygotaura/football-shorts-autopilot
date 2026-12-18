@@ -56,10 +56,16 @@ jobs:
       - name: Run one cycle (render only)
         env:
           DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
+          # Shared Groq pool (one key per account, synced from philosopher-pipeline/dev).
+          # Set inside the child env so Doppler's single GROQ_API_KEY can't shadow it;
+          # paralang.orpheus and drawn_scenes both read GROQ_API_KEYS first.
+          POOL_GROQ_KEYS: ${{ secrets.GROQ_API_KEYS }}
         run: |
           set -euo pipefail
           [ -n "$DOPPLER_TOKEN" ] || { echo "::error::DOPPLER_TOKEN secret missing"; exit 1; }
+          [ -n "$POOL_GROQ_KEYS" ] || echo "::warning::GROQ_API_KEYS secret missing, running on Doppler's single key"
           doppler run -- env -u YT_CLIENT_ID -u YT_CLIENT_SECRET -u YT_REFRESH_TOKEN \
+            ${POOL_GROQ_KEYS:+GROQ_API_KEYS="$POOL_GROQ_KEYS"} \
             YT_DRY_RUN=1 python pipeline.py --now
 
       - name: Prune old checkpoint pieces
