@@ -1,22 +1,9 @@
 {
   "pipeline": "football-shorts",
-  "ts": "2026-12-17T21:18:15Z",
+  "ts": "2026-12-18T10:39:15Z",
   "mode": "cycle",
-  "status": "ok",
-  "summary": "[dry] FIFA CORRUPTION PROBLEM IS GETTING HARDER TO HIDE -> 1 doc + 4 shorts",
-  "metrics": {
-    "topic": "FIFA CORRUPTION PROBLEM IS GETTING HARDER TO HIDE",
-    "beats": 12,
-    "shorts": 4,
-    "docs": 1,
-    "dry_run": true,
-    "doc_seconds": 211.8
-  },
-  "budgets": {
-    "youtube": {
-      "used": null,
-      "limit": 10000,
-      "note": "1600 units/upload; ~6/day on default quota"
-    }
-  }
+  "status": "error",
+  "summary": "cycle failed: RateLimited: all Groq keys rate-limited (429)",
+  "metrics": {},
+  "budgets": {}
 }
