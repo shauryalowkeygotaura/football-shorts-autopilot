@@ -1,16 +1,16 @@
 {
   "pipeline": "football-shorts",
-  "ts": "2026-12-18T21:12:52Z",
+  "ts": "2026-12-19T20:30:38Z",
   "mode": "cycle",
   "status": "ok",
-  "summary": "[dry] How Sports Crimes Actually Work -> 1 doc + 0 shorts",
+  "summary": "[dry] The Game of Their Lives (Full Movie) -> 1 doc + 4 shorts",
   "metrics": {
-    "topic": "How Sports Crimes Actually Work",
-    "beats": 11,
-    "shorts": 0,
+    "topic": "The Game of Their Lives (Full Movie)",
+    "beats": 13,
+    "shorts": 4,
     "docs": 1,
     "dry_run": true,
-    "doc_seconds": 260.5
+    "doc_seconds": 342.8
   },
   "budgets": {
     "youtube": {

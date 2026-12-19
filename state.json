@@ -161,7 +161,8 @@
     "fifa world cup history the untold story 1930present",
     "fifa corruption problem is getting harder to hide",
     "youre too humble to become a pro footballer fix it now",
-    "how sports crimes actually work"
+    "how sports crimes actually work",
+    "the game of their lives full movie"
   ],
   "published": [
     {
@@ -4907,6 +4908,46 @@
       "title": "The Dark Side of Football: Inside The World of Sports Crime",
       "topic": "How Sports Crimes Actually Work",
       "published_at": "2026-12-18T21:12:52.840419+00:00"
+    },
+    {
+      "asset": "20261219-201057-doc.mp4",
+      "kind": "doc",
+      "video_id": "DRYRUN-20261219-201057-doc",
+      "title": "The Game of Their Lives: How a Dream Team Defied History",
+      "topic": "The Game of Their Lives (Full Movie)",
+      "published_at": "2026-12-19T20:30:36.708479+00:00"
+    },
+    {
+      "asset": "20261219-201057-short0.mp4",
+      "kind": "short",
+      "video_id": "DRYRUN-20261219-201057-short0",
+      "title": "The Game of Their Lives #shorts",
+      "topic": "The Game of Their Lives (Full Movie)",
+      "published_at": "2026-12-19T20:30:37.124111+00:00"
+    },
+    {
+      "asset": "20261219-201057-short1.mp4",
+      "kind": "short",
+      "video_id": "DRYRUN-20261219-201057-short1",
+      "title": "The Game of Their Lives #shorts",
+      "topic": "The Game of Their Lives (Full Movie)",
+      "published_at": "2026-12-19T20:30:37.503478+00:00"
+    },
+    {
+      "asset": "20261219-201057-short2.mp4",
+      "kind": "short",
+      "video_id": "DRYRUN-20261219-201057-short2",
+      "title": "The Game of Their Lives #shorts",
+      "topic": "The Game of Their Lives (Full Movie)",
+      "published_at": "2026-12-19T20:30:37.936881+00:00"
+    },
+    {
+      "asset": "20261219-201057-short3.mp4",
+      "kind": "short",
+      "video_id": "DRYRUN-20261219-201057-short3",
+      "title": "The Game of Their Lives (Full Movie) #shorts",
+      "topic": "The Game of Their Lives (Full Movie)",
+      "published_at": "2026-12-19T20:30:38.309282+00:00"
     }
   ]
 }
