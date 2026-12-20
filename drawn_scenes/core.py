@@ -32,7 +32,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 FONTS = Path(__file__).resolve().parent / "fonts"
 FPS = 30
-VERSION = 4            # part of the cache key: bump after changing the look
+VERSION = 5            # part of the cache key: bump after changing the look
 STYLES = ("papercut", "sketch", "anatomy")
 AUTO_STYLES = ("papercut", "sketch")   # 'auto' keeps its old picks; anatomy is opt-in
 
@@ -157,7 +157,7 @@ KEYWORDS = [
     (r"\bno\b|wrong|broke|broken|never|stop", "cross"),
     (r"warn|careful|risk|danger|mistake|death|die", "warning"),
     (r"talk|chat|message|say|tell|ask|reply|dm", "chat"),
-    (r"love|like|heart|fan", "heart"),
+    (r"love|heart|fans", "heart"),
     (r"launch|start|go|rocket|boost", "rocket"),
     (r"next|then|so|because|step", "arrow"),
 ]
@@ -207,11 +207,69 @@ def guess_icon(text: str) -> str:
     return "spark"
 
 
+NEG = {"no", "not", "never", "without", "nobody", "none", "nothing", "cannot"}
+
+
+def clauses(text: str) -> list[str]:
+    """Split at sentence ends and commas, but not inside 4,000 or 1.5."""
+    parts = re.split(r"[?!;:\n()]+|[.,](?!\d)|\s[-\u2013\u2014]\s", text or "")
+    return [p.strip() for p in parts if re.search(r"[A-Za-z0-9]", p)]
+
+
+def _tokens(text: str) -> tuple[list[str], bool]:
+    """Content words, and whether the text is negated."""
+    out, neg = [], False
+    for w in re.findall(r"[a-z0-9']+", text.lower().replace("\u2019", "'")):
+        if w in NEG or w.endswith("n't"):
+            neg = True
+        elif w not in STOP and w != "ever":
+            out.append(w)
+    return out, neg
+
+
+def says(word: str, line: str) -> bool:
+    """Is the headline something the line really says? Its words must sit side by side in ONE clause,
+    and a negated clause needs a negated headline. "Titanium certified" was once drawn from
+    "...titanium domes. No agency ever certified it": words from two sentences, the opposite meaning."""
+    def same(a: str, b: str) -> bool:
+        return a == b or (min(len(a), len(b)) >= 4 and (a.startswith(b) or b.startswith(a)))
+    head, head_neg = _tokens(word)
+    if not head:
+        return False
+    for clause in clauses(line):
+        body, neg = _tokens(clause)
+        want = head
+        if neg and not head_neg and head[0].startswith("un") and len(head[0]) > 5:
+            want, ok_neg = [head[0][2:], *head[1:]], True      # "uncertified" says "never certified"
+        else:
+            ok_neg = head_neg == neg
+        if not ok_neg:
+            continue
+        if neg:
+            it = iter(body)
+            if all(any(same(h, b) for b in it) for h in want):
+                return True
+        elif any(all(same(h, b) for h, b in zip(want, body[k:])) for k in range(len(body) - len(want) + 1)):
+            return True
+    return False
+
+
 def fallback_spec(line: str) -> dict:
-    words = [w for w in re.findall(r"[A-Za-z0-9']+", line or "") if w.lower() not in STOP]
-    best = sorted(words, key=len, reverse=True)[:2]
-    keep = [w for w in words if w in best][:2]       # keep spoken order
-    return {"word": clean_word(" ".join(keep)) or "listen", "icon": guess_icon(line), "use": None}
+    """Keyword rules: two neighbouring content words of one clause, so the card is always a quote."""
+    best, score = "", -1
+    for clause in clauses(line):
+        words = re.findall(r"[A-Za-z0-9']+", clause)
+        content = [w for w in words if w.lower() not in STOP]
+        if _tokens(clause)[1]:      # keep the "no": the phrase from the negation on
+            at = next(i for i, w in enumerate(words) if w.lower() in NEG or w.lower().endswith("n't"))
+            options = [" ".join(words[at:at + 3])]
+        else:
+            options = [" ".join(content[i:i + 2]) for i in range(max(1, len(content) - 1))]
+        for o in options:
+            o = clean_word(o)
+            if len(o) > score and says(o, line):
+                best, score = o, len(o)
+    return {"word": best or "listen", "icon": guess_icon(line), "use": None}
 
 
 def _groq_keys() -> list[str]:
@@ -267,8 +325,10 @@ def plan(lines: list[str], *, decide: bool = False, video: str = "a fast vertica
     chat = chat or groq_chat
     shape = '{"i": 0, "word": "...", "icon": "..."' + (', "use": "stock|drawn"}' if decide else "}")
     system = (f"You design the background for each numbered line of {video}. For each line give 'word': the "
-              "1-3 word punch of the line, the phrase a viewer remembers (no filler, no full sentence), and "
-              f"'icon': the ONE icon from this list that shows the idea: {sorted(ICONS)}. "
+              "1-3 word punch of the line, the phrase a viewer remembers (no filler, no full sentence). Copy words "
+              "that stand next to each other in the line; never join words from different sentences, and keep "
+              "a 'no' or 'never'. Then "
+              f"'icon': the ONE icon from this list that shows the idea ('spark' if none does): {sorted(ICONS)}. "
               + (_decide_rules(stock) + " " if decide else "")
               + f'Reply JSON {{"scenes": [{shape}]}}')
     try:
@@ -283,6 +343,8 @@ def plan(lines: list[str], *, decide: bool = False, video: str = "a fast vertica
             if not isinstance(i, int) or not 0 <= i < len(lines):
                 continue
             word = clean_word(s.get("word") if isinstance(s.get("word"), str) else "")
+            if word and not says(word, lines[i]):
+                word = ""     # not what the line says: use a quote from it instead
             icon = s.get("icon") if s.get("icon") in ICONS else guess_icon(lines[i])
             use = s.get("use") if decide and s.get("use") in ("stock", "drawn") else None
             specs[i] = {"word": word or specs[i]["word"], "icon": icon, "use": use}
