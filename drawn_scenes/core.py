@@ -334,7 +334,8 @@ def plan(lines: list[str], *, decide: bool = False, video: str = "a fast vertica
     try:
         raw = chat([{"role": "system", "content": system},
                     {"role": "user", "content": "\n".join(f"{i}: {x}" for i, x in enumerate(lines))}],
-                   400 + 60 * len(lines))
+                   # the model thinks inside this budget: 940 for 9 long lines cut the JSON off (HTTP 400)
+                   1500 + 120 * len(lines))
         data = json.loads(raw)
         for s in data.get("scenes", []) if isinstance(data, dict) else []:
             if not isinstance(s, dict):
