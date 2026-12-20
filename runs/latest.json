@@ -1,16 +1,16 @@
 {
   "pipeline": "football-shorts",
-  "ts": "2026-12-19T20:30:38Z",
+  "ts": "2026-12-20T20:42:34Z",
   "mode": "cycle",
   "status": "ok",
-  "summary": "[dry] The Game of Their Lives (Full Movie) -> 1 doc + 4 shorts",
+  "summary": "[dry] Guess the Secret World Cup Footballer ft Gerard Piqu\u00e9! -> 1 doc + 3 shorts",
   "metrics": {
-    "topic": "The Game of Their Lives (Full Movie)",
-    "beats": 13,
-    "shorts": 4,
+    "topic": "Guess the Secret World Cup Footballer ft Gerard Piqu\u00e9!",
+    "beats": 10,
+    "shorts": 3,
     "docs": 1,
     "dry_run": true,
-    "doc_seconds": 342.8
+    "doc_seconds": 186.1
   },
   "budgets": {
     "youtube": {
