@@ -1,16 +1,16 @@
 {
   "pipeline": "football-shorts",
-  "ts": "2026-12-20T20:42:34Z",
+  "ts": "2026-12-21T23:46:29Z",
   "mode": "cycle",
   "status": "ok",
-  "summary": "[dry] Guess the Secret World Cup Footballer ft Gerard Piqu\u00e9! -> 1 doc + 3 shorts",
+  "summary": "[dry] The Boy Who Need Daily Hormone Injections Become the Greates -> 1 doc + 1 shorts",
   "metrics": {
-    "topic": "Guess the Secret World Cup Footballer ft Gerard Piqu\u00e9!",
-    "beats": 10,
-    "shorts": 3,
+    "topic": "The Boy Who Need Daily Hormone Injections Become the Greatest Footballer Ever",
+    "beats": 12,
+    "shorts": 1,
     "docs": 1,
     "dry_run": true,
-    "doc_seconds": 186.1
+    "doc_seconds": 387.0
   },
   "budgets": {
     "youtube": {
