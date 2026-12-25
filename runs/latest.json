@@ -1,6 +1,6 @@
 {
   "pipeline": "football-shorts",
-  "ts": "2026-12-24T21:57:25Z",
+  "ts": "2026-12-25T21:56:16Z",
   "mode": "cycle",
   "status": "error",
   "summary": "cycle failed: OrpheusError: not speakable by English Orpheus: 'Under Ferguson\u2019s tutelage, Ronaldo trans'",
