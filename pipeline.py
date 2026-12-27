@@ -57,6 +57,8 @@ def _resume():
         script = scriptwriter.Script(
             title_working=d["script"]["title_working"],
             beats=[scriptwriter.Beat(**b) for b in d["script"]["beats"]])
+        for b in script.beats:      # a checkpoint saved before this check existed must not stop every later run
+            b.narration = scriptwriter.speakable(b.narration)
     except (OSError, ValueError, KeyError, TypeError) as e:
         log.warning("checkpoint unreadable (%s); starting fresh", type(e).__name__)
         CHECKPOINT.unlink(missing_ok=True)

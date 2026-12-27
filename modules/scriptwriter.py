@@ -109,6 +109,21 @@ def _repair_json(text: str) -> str:
     return text
 
 
+# Characters the models like to emit that Orpheus refuses (a U+2011 hyphen stopped four daily runs in a row).
+_SPOKEN = str.maketrans({**dict.fromkeys("\u2010\u2011\u2012\u2212", "-"), "\u2015": "\u2014", "\u20ac": " euros ", "\u20b9": " rupees ",
+                         **dict.fromkeys("\u00a0\u2007\u2009\u200a\u202f", " "), **dict.fromkeys("\u200b\u200c\u200d\u2060\ufeff", "")})
+
+
+def speakable(text: str) -> str:
+    """The text with every character the voice cannot say replaced or dropped."""
+    from paralang import orpheus
+    text = re.sub(r"\u20ac\s?([\d.,]*\d(?:\s?(?:million|billion|thousand))?)", r"\1 euros", text)
+    text = text.translate(_SPOKEN)
+    if not orpheus.speakable(text):
+        text = orpheus._NON_LATIN.sub(" ", text)
+    return " ".join(text.split())
+
+
 def _parse_script(raw: str, topic_title: str) -> Script:
     """Parse model output into a Script, repairing trivially-broken JSON first."""
     cleaned = _strip_fences(raw)
@@ -126,7 +141,7 @@ def _parse_script(raw: str, topic_title: str) -> Script:
         # Coerce defensively: the model occasionally emits non-string fields
         # (null, numbers) which would otherwise blow up .strip() with an
         # AttributeError and escape the retry loop.
-        narration = str(b.get("narration") or "").strip()
+        narration = speakable(str(b.get("narration") or ""))
         if not narration:
             continue
         visual = str(b.get("visual") or topic_title).strip() or topic_title

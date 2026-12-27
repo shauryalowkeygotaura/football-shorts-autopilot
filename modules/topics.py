@@ -55,6 +55,7 @@ _FOOTBALL_CTX = re.compile(
 # therefore can't be illustrated with real photos).
 _JUNK = re.compile(
     r"(\bep\.?\s*\d|\bepisode\b|\bpart\s*\d+|\bvol\.?\s*\d|\bseason\b|"
+    r"\bguess\b|\bquiz\b|\bchallenge\b|\breacts?\b|\breaction\b|\bvlog\b|\bft\.?\s|"
     r"#\w+|\bsubscribe\b|\bshorts?\b|[\U0001F300-\U0001FAFF☀-➿])", re.I)
 
 

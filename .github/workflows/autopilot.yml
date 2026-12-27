@@ -8,7 +8,7 @@ name: Football Shorts Autopilot
 # After eyeballing, publish by hand: Actions -> publish -> Run workflow (run id + asset).
 on:
   schedule:
-    - cron: "0 17 * * *"  # 12:00 ET / 22:30 IST daily: noon-3pm ET is the North-American window (en-US audience)
+    - cron: "37 19 * * *"  # 01:07 IST. GitHub starts it 3 to 7 hours late; it must be done before the 13:45 IST upload folder
   workflow_dispatch: {}
 
 concurrency:
