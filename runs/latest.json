@@ -1,9 +1,22 @@
 {
   "pipeline": "football-shorts",
-  "ts": "2026-12-26T20:46:25Z",
+  "ts": "2026-12-27T07:00:50Z",
   "mode": "cycle",
-  "status": "error",
-  "summary": "cycle failed: OrpheusError: not speakable by English Orpheus: 'Under Ferguson\u2019s tutelage, Ronaldo trans'",
-  "metrics": {},
-  "budgets": {}
+  "status": "ok",
+  "summary": "[dry] How Cristiano Ronaldo Became the Greatest Footballer of All  -> 1 doc + 2 shorts",
+  "metrics": {
+    "topic": "How Cristiano Ronaldo Became the Greatest Footballer of All Time",
+    "beats": 10,
+    "shorts": 2,
+    "docs": 1,
+    "dry_run": true,
+    "doc_seconds": 243.8
+  },
+  "budgets": {
+    "youtube": {
+      "used": null,
+      "limit": 10000,
+      "note": "1600 units/upload; ~6/day on default quota"
+    }
+  }
 }
