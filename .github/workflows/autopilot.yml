@@ -37,7 +37,14 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Install Doppler CLI
-        run: curl -Ls https://cli.doppler.com/install.sh | sudo sh
+        run: |
+          # -f + a file: an error page once got piped straight into sh
+          for i in 1 2 3 4 5; do
+            curl -fsSL --retry 3 --retry-all-errors -o /tmp/doppler.sh https://cli.doppler.com/install.sh \
+              && head -1 /tmp/doppler.sh | grep -q '^#!' && sudo sh /tmp/doppler.sh && break
+            sleep $((i * 15))
+          done
+          doppler --version
 
       # Checkpoint: Orpheus TTS pieces + the in-flight topic/script survive a failed run
       # (Groq 429s), so the next fire resumes instead of starting over.
