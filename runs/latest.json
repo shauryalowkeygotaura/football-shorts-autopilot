@@ -1,16 +1,16 @@
 {
   "pipeline": "football-shorts",
-  "ts": "2026-12-27T23:21:39Z",
+  "ts": "2026-12-29T02:51:23Z",
   "mode": "cycle",
   "status": "ok",
-  "summary": "[dry] What If You Became the Best Footballer Ever? (Animated Story -> 1 doc + 1 shorts",
+  "summary": "[dry] The $200 Million FIFA Corruption Scandal Explained -> 1 doc + 3 shorts",
   "metrics": {
-    "topic": "What If You Became the Best Footballer Ever? (Animated Story)",
-    "beats": 10,
-    "shorts": 1,
+    "topic": "The $200 Million FIFA Corruption Scandal Explained",
+    "beats": 13,
+    "shorts": 3,
     "docs": 1,
     "dry_run": true,
-    "doc_seconds": 159.5
+    "doc_seconds": 349.5
   },
   "budgets": {
     "youtube": {
