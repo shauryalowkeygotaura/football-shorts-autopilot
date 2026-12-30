@@ -1,16 +1,16 @@
 {
   "pipeline": "football-shorts",
-  "ts": "2026-12-29T02:51:23Z",
+  "ts": "2026-12-30T01:12:07Z",
   "mode": "cycle",
   "status": "ok",
-  "summary": "[dry] The $200 Million FIFA Corruption Scandal Explained -> 1 doc + 3 shorts",
+  "summary": "[dry] How FIFA Corruption Actually Works -> 1 doc + 2 shorts",
   "metrics": {
-    "topic": "The $200 Million FIFA Corruption Scandal Explained",
-    "beats": 13,
-    "shorts": 3,
+    "topic": "How FIFA Corruption Actually Works",
+    "beats": 12,
+    "shorts": 2,
     "docs": 1,
     "dry_run": true,
-    "doc_seconds": 349.5
+    "doc_seconds": 275.8
   },
   "budgets": {
     "youtube": {
