@@ -1,16 +1,16 @@
 {
   "pipeline": "football-shorts",
-  "ts": "2026-12-30T01:12:07Z",
+  "ts": "2026-12-31T00:52:33Z",
   "mode": "cycle",
   "status": "ok",
-  "summary": "[dry] How FIFA Corruption Actually Works -> 1 doc + 2 shorts",
+  "summary": "[dry] Brazilian Soccer Star Di\u00f3genes Vinicius, His Baby Die in Boa -> 1 doc + 2 shorts",
   "metrics": {
-    "topic": "How FIFA Corruption Actually Works",
-    "beats": 12,
+    "topic": "Brazilian Soccer Star Di\u00f3genes Vinicius, His Baby Die in Boat Accident",
+    "beats": 10,
     "shorts": 2,
     "docs": 1,
     "dry_run": true,
-    "doc_seconds": 275.8
+    "doc_seconds": 312.0
   },
   "budgets": {
     "youtube": {
