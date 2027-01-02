@@ -1,16 +1,16 @@
 {
   "pipeline": "football-shorts",
-  "ts": "2027-01-01T01:11:56Z",
+  "ts": "2027-01-02T01:04:04Z",
   "mode": "cycle",
   "status": "ok",
-  "summary": "[dry] RONALD , The first footballer to reach 1000 on official matc -> 1 doc + 4 shorts",
+  "summary": "[dry] Why the 1985 Footballer of the Year Didn't Tell His Pupils A -> 1 doc + 1 shorts",
   "metrics": {
-    "topic": "RONALD , The first footballer to reach 1000 on official match only 8 remain",
+    "topic": "Why the 1985 Footballer of the Year Didn't Tell His Pupils About Wembley",
     "beats": 12,
-    "shorts": 4,
+    "shorts": 1,
     "docs": 1,
     "dry_run": true,
-    "doc_seconds": 278.1
+    "doc_seconds": 167.7
   },
   "budgets": {
     "youtube": {
